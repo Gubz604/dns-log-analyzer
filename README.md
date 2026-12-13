@@ -39,12 +39,26 @@ cargo build
 Supply a DNS log file path as a positional command-line argument.
 
 ```bash
-cargo run -- dns.log
+cargo run -- samples/dns.log
 ```
 
-The application currently validates the number of command-line arguments and displays the supplied file path.
+The application reads the supplied file sequentially using buffered I/O, displays its contents, and reports the total number of successfully read lines.
 
-File reading and DNS log analysis are not yet implemented.
+A synthetic DNS log dataset is provided in `samples/dns.log`.
+
+The expected input format is:
+
+```text
+timestamp client_ip domain query_type response_code
+```
+
+Example:
+
+```text
+2026-12-12T10:00:01Z 192.168.1.10 example.com A NOERROR
+```
+
+Structured parsing, validation, and DNS activity analysis are not yet implemented.
 
 ## Project Status
 
