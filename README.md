@@ -36,10 +36,25 @@ cargo build
 
 ### Run
 
+Supply a DNS log file path as a positional command-line argument.
+
 ```bash
-cargo run
+cargo run -- dns.log
 ```
+
+The application currently validates the number of command-line arguments and displays the supplied file path.
+
+File reading and DNS log analysis are not yet implemented.
 
 ## Project Status
 
-In development. The initial project structure and development environment have been established.
+In development.
+
+Implemented functionality:
+
+- Rust project initialization
+- Command-line argument collection
+- Argument count validation
+- Basic error reporting and process exit codes
+
+The next development milestone is DNS log file ingestion.
