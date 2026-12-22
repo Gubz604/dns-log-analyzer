@@ -1,0 +1,9 @@
+[package]
+name = "dns-log-analyzer"
+version = "0.1.0"
+edition = "2024"
+description = "A CLI tool for ingesting DNS query logs, generating statistics, and detecting anomalies."
+readme = "README.md"
+license = "MIT"
+
+[dependencies]
