@@ -1,3 +1,5 @@
+mod model;
+
 fn main() {
     const VERSION: &str = env!("CARGO_PKG_VERSION");
 
