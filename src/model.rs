@@ -1,4 +1,4 @@
-use std::net::IpAddr;
+use std::{net::IpAddr, str::FromStr, convert::Infallible};
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub(crate) enum QueryType {
@@ -15,6 +15,27 @@ pub(crate) enum QueryType {
     Other(String),
 }
 
+impl FromStr for QueryType {
+    type Err = Infallible;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let query = match s.to_ascii_uppercase().as_str() {
+            "A" => QueryType::A,
+            "AAAA" => QueryType::AAAA,
+            "CNAME" => QueryType::CNAME,
+            "MX" => QueryType::MX,
+            "TXT" => QueryType::TXT,
+            "NS" => QueryType::NS,
+            "PTR" => QueryType::PTR,
+            "SOA" => QueryType::SOA,
+            "SRV" => QueryType::SRV,
+            "HTTPS" => QueryType::HTTPS,
+            _ => QueryType::Other(s.to_string())
+        };
+        Ok(query)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub(crate) enum ResponseCode {
     NoError,
@@ -26,6 +47,23 @@ pub(crate) enum ResponseCode {
     Other(String),
 }
 
+impl FromStr for ResponseCode {
+    type Err = Infallible;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let response = match s.to_ascii_uppercase().as_str() {
+            "NOERROR" => ResponseCode::NoError,
+            "FORMERR" => ResponseCode::FormErr,
+            "SERVFAIL" => ResponseCode::ServFail,
+            "NXDOMAIN" => ResponseCode::NxDomain,
+            "NOTIMP" => ResponseCode::NotImp,
+            "REFUSED" => ResponseCode::Refused,
+            _ => ResponseCode::Other(s.to_string())
+        };
+        Ok(response)    
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct DnsRecord {
     timestamp: String,
@@ -33,6 +71,44 @@ pub(crate) struct DnsRecord {
     domain: String,
     query_type: QueryType,
     response_code: ResponseCode,
+}
+
+impl DnsRecord {
+    pub(crate) fn new(
+        timestamp: String,
+        client_ip: IpAddr,
+        domain: String,
+        query_type: QueryType,
+        response_code: ResponseCode,
+    ) -> Self {
+        Self {
+            timestamp,
+            client_ip,
+            domain,
+            query_type,
+            response_code,
+        }
+    }
+
+    pub(crate) fn get_timestamp(&self) -> &str {
+        &self.timestamp
+    }
+
+    pub(crate) fn get_client_ip(&self) -> IpAddr {
+        self.client_ip
+    }
+
+    pub(crate) fn get_domain(&self) -> &str {
+        &self.domain
+    }
+
+    pub(crate) fn get_query_type(&self) -> &QueryType {
+        &self.query_type
+    }
+
+    pub(crate) fn get_response_code(&self) -> &ResponseCode {
+        &self.response_code
+    }
 }
 
 #[cfg(test)]
@@ -107,5 +183,35 @@ use std::net::Ipv4Addr;
                 panic!("Error, ResponseCode Other not chosen")
             }
         }
+    }
+
+    #[test]
+    fn parse_unknown_query_type() {
+        let query = QueryType::from_str("unknown").unwrap();
+        assert_eq!(query, QueryType::Other(String::from("unknown")))
+    }
+
+    #[test]
+    fn parse_unknown_response_type() {
+        let response = ResponseCode::from_str("unknown").unwrap();
+        assert_eq!(response, ResponseCode::Other(String::from("unknown")))
+    }
+
+    #[test]
+    fn lower_case_query_converts() {
+        let query = QueryType::from_str("aaaa").unwrap();
+        assert_eq!(query, QueryType::AAAA)
+    }
+
+    #[test]
+    fn known_response_code_converts() {
+        let response = ResponseCode::from_str("noERRor").unwrap();
+        assert_eq!(response, ResponseCode::NoError)
+    }
+
+    #[test]
+    fn unknown_response_code_preserves() {
+        let response = ResponseCode::from_str("unknown").unwrap();
+        assert_eq!(response, ResponseCode::Other("unknown".to_string()))
     }
 }
