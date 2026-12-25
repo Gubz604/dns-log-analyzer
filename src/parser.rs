@@ -27,7 +27,7 @@ pub(crate) fn parse_line(input: &str) -> Result<DnsRecord, ParseError> {
     ))
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) enum ParseError {
     EmptyLine,
     InvalidFieldCount(usize),
