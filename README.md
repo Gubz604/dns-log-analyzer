@@ -19,7 +19,7 @@ A command-line tool designed for efficient DNS log analysis. Built in Rust for i
 
 ## Getting Started
 
-cargo run 
+cargo run -- <INPUT_FILE>
 
 ### Prerequisites
 

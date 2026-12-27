@@ -1,17 +1,23 @@
-use std::{path::Path, println, process::ExitCode};
-
-use crate::ingestion::ingest_file;
+use std::process::ExitCode;
 
 mod model;
 mod parser;
 mod ingestion;
+mod cli;
+
+use clap::Parser;
+
+use crate::ingestion::ingest_file;
+use crate::cli::Cli;
 
 fn main() -> ExitCode {
     const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+    let cli = Cli::parse();
+
     println!("DNS Log Analyzer v{VERSION}\n");
 
-    let path = Path::new("samples/mixed.log");
+    let path = &cli.input_file;
 
     match ingest_file(path) {
         Ok(ingestion) => {
