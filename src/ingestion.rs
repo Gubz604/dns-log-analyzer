@@ -30,6 +30,10 @@ impl IngestionResult {
         self.errors.len()
     }
 
+    pub(crate) fn get_records(&self) -> &[DnsRecord] {
+        &self.records
+    }
+
     pub(crate) fn get_errors(&self) -> &[LineError] {
         &self.errors
     }

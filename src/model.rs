@@ -1,6 +1,6 @@
-use std::{net::IpAddr, str::FromStr, convert::Infallible};
+use std::{net::IpAddr, str::FromStr, convert::Infallible, fmt::Display};
 
-#[derive(Debug, PartialEq, Eq, Hash)]
+#[derive(Debug, PartialEq, Eq, Hash, Clone)]
 pub(crate) enum QueryType {
     A,
     AAAA,
@@ -36,7 +36,25 @@ impl FromStr for QueryType {
     }
 }
 
-#[derive(Debug, PartialEq, Eq, Hash)]
+impl Display for QueryType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            QueryType::A => write!(f, "A"),
+            QueryType::AAAA => write!(f, "AAAA"),
+            QueryType::CNAME => write!(f, "CNAME"),
+            QueryType::MX => write!(f, "MX"),
+            QueryType::TXT => write!(f, "TXT"),
+            QueryType::NS => write!(f, "NS"),
+            QueryType::PTR => write!(f, "PTR"),
+            QueryType::SOA => write!(f, "SOA"),
+            QueryType::SRV => write!(f, "SRV"),
+            QueryType::HTTPS => write!(f, "HTTPS"),
+            QueryType::Other(value) => write!(f, "{value}"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq, Hash, Clone)]
 pub(crate) enum ResponseCode {
     NoError,
     FormErr,
@@ -61,6 +79,21 @@ impl FromStr for ResponseCode {
             _ => ResponseCode::Other(s.to_string())
         };
         Ok(response)    
+    }
+}
+
+impl Display for ResponseCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ResponseCode::NoError => write!(f, "NOERROR"),
+            ResponseCode::FormErr => write!(f, "FORMERR"),
+            ResponseCode::ServFail => write!(f, "SERVFAIL"),
+            ResponseCode::NxDomain => write!(f, "NXDOMAIN"),
+            ResponseCode::NotImp => write!(f, "NOTIMP"),
+            ResponseCode::Refused => write!(f, "REFUSED"),
+            ResponseCode::Other(value) => write!(f, "{value}"),
+            
+        }
     }
 }
 
