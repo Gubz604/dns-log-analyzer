@@ -1,3 +1,5 @@
+use std::net::IpAddr;
+use std::println;
 use std::process::ExitCode;
 
 mod model;
@@ -50,6 +52,26 @@ fn main() -> ExitCode {
             response_codes.sort_by_key(|(key, _)| key.to_string());
             for (query, size) in response_codes {
                 println!("{:<10} {:>10}", query, size);
+            }
+            println!("\nDomain statistics");
+            println!("-------------------");
+            let mut domain_stats: Vec<(&String, &usize)> = stats.get_domain_counts().iter().collect();
+            domain_stats.sort_by(|a, b| {
+                b.1.cmp(a.1).then_with(|| a.0.cmp(b.0))
+            });
+            println!("Unique domains: {}\n", stats.get_unique_domains());
+            for (domain, size) in domain_stats {
+                println!("{:<10} {:>10}", domain, size);
+            }
+            println!("\nClient statistics");
+            println!("-------------------");
+            let mut client_stats: Vec<(&IpAddr, &usize)> = stats.get_client_counts().iter().collect();
+            client_stats.sort_by(|a, b| {
+                b.1.cmp(a.1).then_with(|| a.0.cmp(b.0))
+            });
+            println!("Unique clients: {}\n", stats.get_unique_clients());
+            for (client, size) in client_stats {
+                println!("{:<10} {:>10}", client, size);
             }
 
             if ingestion.get_errors_total() > 0 {
